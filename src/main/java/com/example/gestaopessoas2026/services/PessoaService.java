@@ -1,44 +1,38 @@
 package com.example.gestaopessoas2026.services;
 
 import com.example.gestaopessoas2026.exceptions.RequisicaoInvalidaException;
+import com.example.gestaopessoas2026.exceptions.ResourceNotFoundException;
 import com.example.gestaopessoas2026.model.Pessoa;
+import com.example.gestaopessoas2026.repositories.PessoaRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 @Service
 public class PessoaService {
 
-    private final List<Pessoa> pessoas = new ArrayList<>();
-    private Long contador = 2L;
+    private final Logger logger = Logger.getLogger(PessoaService.class.getName());
+    private final PessoaRepository repository;
 
-    public PessoaService() {
-        pessoas.add(new Pessoa(1L, "Joao", "Silva", "Rua A", "Masculino"));
-        pessoas.add(new Pessoa(2L, "Maria", "Santos", "Rua B", "Feminino"));
+    public PessoaService(PessoaRepository repository) {
+        this.repository = repository;
     }
 
-    public Pessoa buscarPorId(String id) {
-        Long idPessoa = converterId(id);
-
-        for (Pessoa pessoa : pessoas) {
-            if (pessoa.getId().equals(idPessoa)) {
-                return pessoa;
-            }
-        }
-
-        throw new RequisicaoInvalidaException("Pessoa nao encontrada");
+    public Pessoa buscarPorId(Long id) {
+        logger.info("Procurando uma pessoa");
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Nao ha registros para esse ID"));
     }
 
     public List<Pessoa> buscarTodas() {
-        return pessoas;
+        logger.info("Buscando uma lista de pessoas");
+        return repository.findAll();
     }
 
     public Pessoa criar(Pessoa pessoa) {
-        contador++;
-        pessoa.setId(contador);
-        pessoas.add(pessoa);
-        return pessoa;
+        logger.info("Criando uma nova entidade na base de dados");
+        return repository.save(pessoa);
     }
 
     public Pessoa atualizar(Pessoa pessoa) {
@@ -46,25 +40,22 @@ public class PessoaService {
             throw new RequisicaoInvalidaException("Id da pessoa e obrigatorio");
         }
 
-        Pessoa pessoaSalva = buscarPorId(pessoa.getId().toString());
-        pessoaSalva.setNome(pessoa.getNome());
-        pessoaSalva.setSobrenome(pessoa.getSobrenome());
-        pessoaSalva.setEndereco(pessoa.getEndereco());
-        pessoaSalva.setGenero(pessoa.getGenero());
+        logger.info("Atualizando entidade na base de dados");
+        Pessoa entity = repository.findById(pessoa.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Nao ha registros para esse ID"));
 
-        return pessoaSalva;
+        entity.setNome(pessoa.getNome());
+        entity.setSobrenome(pessoa.getSobrenome());
+        entity.setEndereco(pessoa.getEndereco());
+        entity.setGenero(pessoa.getGenero());
+
+        return repository.save(entity);
     }
 
-    public void deletar(String id) {
-        Pessoa pessoa = buscarPorId(id);
-        pessoas.remove(pessoa);
-    }
-
-    private Long converterId(String id) {
-        try {
-            return Long.parseLong(id);
-        } catch (NumberFormatException e) {
-            throw new RequisicaoInvalidaException("Id invalido");
-        }
+    public void deletar(Long id) {
+        logger.info("Removendo entidade na base de dados ID: " + id);
+        Pessoa entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Nao ha registros com esse ID"));
+        repository.delete(entity);
     }
 }

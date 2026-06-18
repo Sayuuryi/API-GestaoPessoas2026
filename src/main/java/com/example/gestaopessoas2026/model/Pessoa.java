@@ -3,14 +3,32 @@ package com.example.gestaopessoas2026.model;
 import java.io.Serializable;
 import java.util.Objects;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "tb_pessoa")
 public class Pessoa implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "first_name", nullable = false, length = 80)
     private String nome;
+
+    @Column(name = "last_name", nullable = false, length = 80)
     private String sobrenome;
+
+    @Column(name = "address", length = 100)
     private String endereco;
+
+    @Column(name = "gender", length = 10)
     private String genero;
 
     public Pessoa() {

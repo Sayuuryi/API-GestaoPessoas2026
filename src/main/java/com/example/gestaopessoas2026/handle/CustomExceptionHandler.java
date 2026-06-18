@@ -3,6 +3,7 @@ package com.example.gestaopessoas2026.handle;
 import com.example.gestaopessoas2026.exceptions.AcessoNaoAutorizadoException;
 import com.example.gestaopessoas2026.exceptions.ExceptionResponse;
 import com.example.gestaopessoas2026.exceptions.RequisicaoInvalidaException;
+import com.example.gestaopessoas2026.exceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -45,5 +46,15 @@ public class CustomExceptionHandler extends ResponseEntityExceptionHandler {
                 request.getDescription(false));
 
         return new ResponseEntity<>(exceptionResponse, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public final ResponseEntity<ExceptionResponse> handleNaoEncontrado(ResourceNotFoundException ex, WebRequest request) {
+        ExceptionResponse exceptionResponse = new ExceptionResponse(
+                new Date(),
+                ex.getMessage(),
+                request.getDescription(false));
+
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.NOT_FOUND);
     }
 }

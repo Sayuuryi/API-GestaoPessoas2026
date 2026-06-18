@@ -1,7 +1,10 @@
 package com.example.gestaopessoas2026.controller;
 
+import com.example.gestaopessoas2026.exceptions.RequisicaoInvalidaException;
 import com.example.gestaopessoas2026.model.Pessoa;
 import com.example.gestaopessoas2026.services.PessoaService;
+import com.example.gestaopessoas2026.services.ValidaIdService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,14 +22,17 @@ import java.util.List;
 public class PessoaController {
 
     private final PessoaService pessoaService;
+    private final ValidaIdService validaIdService;
 
-    public PessoaController(PessoaService pessoaService) {
+    public PessoaController(PessoaService pessoaService, ValidaIdService validaIdService) {
         this.pessoaService = pessoaService;
+        this.validaIdService = validaIdService;
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public Pessoa buscarPorId(@PathVariable String id) {
-        return pessoaService.buscarPorId(id);
+        Long idBanco = validarEConverterId(id);
+        return pessoaService.buscarPorId(idBanco);
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -45,7 +51,17 @@ public class PessoaController {
     }
 
     @DeleteMapping(value = "/{id}")
-    public void deletar(@PathVariable String id) {
-        pessoaService.deletar(id);
+    public ResponseEntity<?> deletar(@PathVariable String id) {
+        Long idBanco = validarEConverterId(id);
+        pessoaService.deletar(idBanco);
+        return ResponseEntity.noContent().build();
+    }
+
+    private Long validarEConverterId(String id) {
+        if (!validaIdService.validaId(id)) {
+            throw new RequisicaoInvalidaException("ID nao e valido");
+        }
+
+        return validaIdService.convertToLong(id);
     }
 }
